@@ -232,7 +232,6 @@ internal sealed partial class MainForm
                 button.Selected = active();
                 if (button.Name is "ChoiceClear" or "ChoiceSoft" or "ChoiceBalanced")
                     button.Enabled = Theme.Material != 1;
-                button.TextColor = button.Selected ? Theme.Accent : Theme.Text;
                 button.Invalidate();
             }
         }
@@ -263,7 +262,7 @@ internal sealed partial class MainForm
         var animations = new ModernToggle { Name = "Animations", AccessibleName = "界面动画", Checked = settings.Animations };
         animations.SetBounds(540, 498, 46, 28);
         animations.CheckedChanged += (_, _) => { settings.Animations = animations.Checked; ApplyAppearance(dialog, true); };
-        var reset = new ModernButton { Name = "ResetAppearance", Text = "恢复默认外观", Quiet = true };
+        var reset = new ModernButton { Name = "ResetAppearance", Text = "恢复默认外观" };
         reset.SetBounds(308, 546, 132, 38);
         reset.Click += (_, _) =>
         {
@@ -313,13 +312,13 @@ internal sealed partial class MainForm
         dialog.Controls.Add(logSurface);
         logs.Font = new Font("Consolas", 14, GraphicsUnit.Pixel);
         logs.SetBounds(45, 215, 528, 220); dialog.Controls.Add(logs); logs.BringToFront();
-        var retry = ActionButton("立即重连", Retry); retry.SetBounds(32, 476, 128, 42);
-        var remove = new ModernButton { Text = "删除设备", TextColor = Theme.Danger, Enabled = p is not null && !busy };
+        var retry = ActionButton("立即重连", Retry); retry.Glyph = "\uE72C"; retry.SetBounds(32, 476, 128, 42);
+        var remove = new ModernButton { Text = "删除设备", Danger = true, Glyph = "\uE74D", Enabled = p is not null && !busy };
         remove.SetBounds(172, 476, 110, 42);
         remove.Click += async (_, _) => { SetAutoReconnect(false); await Work(ForgetDevice); if (settings.Profile is null) dialog.Close(); };
         actionButtons.Add(remove);
-        var report = ActionButton("导出诊断", Diagnostics); report.SetBounds(294, 476, 138, 42);
-        var folder = ActionButton("日志文件夹", OpenLogs); folder.SetBounds(444, 476, 142, 42);
+        var report = ActionButton("导出诊断", Diagnostics); report.Glyph = "\uE896"; report.SetBounds(294, 476, 138, 42);
+        var folder = ActionButton("日志文件夹", OpenLogs); folder.Glyph = "\uE8B7"; folder.SetBounds(444, 476, 142, 42);
         dialog.Controls.AddRange([retry, remove, report, folder]);
         dialog.FormClosed += (_, _) => dialog.Controls.Remove(logs);
         dialog.Fit(); return dialog;

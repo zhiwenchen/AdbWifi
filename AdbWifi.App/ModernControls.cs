@@ -32,7 +32,6 @@ internal static class Theme
     public static Color Success => Pick(0x087451, 0x73e0ba, SystemColors.WindowText);
     public static Color ConnectedFill => Pick(0xe1f6ed, 0x213f37, SystemColors.Window);
     public static Color Hover => Pick(0xe3ebf5, 0x454950, SystemColors.Highlight);
-    public static Color PrimaryHover => Blend(Accent, IsLight ? Color.Black : Color.White, .1f);
     internal static Color Blend(Color a, Color b, float mix)
     {
         int Channel(int x, int y) => (int)(x + (y - x) * mix);
@@ -68,8 +67,6 @@ internal static class Theme
     public static void Recolor(Control control, IReadOnlyDictionary<Color, Color> colors)
     {
         if (control is Surface surface && colors.TryGetValue(surface.Fill, out var fill)) surface.Fill = fill;
-        if (control is ModernButton button && button.TextColor is { } text && colors.TryGetValue(text, out var buttonColor))
-            button.TextColor = buttonColor;
         if (control is not QrView && colors.TryGetValue(control.BackColor, out var background)) control.BackColor = background;
         if (colors.TryGetValue(control.ForeColor, out var foreground)) control.ForeColor = foreground;
         foreach (Control child in control.Controls) Recolor(child, colors);
@@ -129,10 +126,6 @@ internal sealed class ModernButton : Button
     public bool Primary { get; set; }
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public bool Danger { get; set; }
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public bool Quiet { get; set; }
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public Color? TextColor { get; set; }
     public ModernButton()
     {
         SetStyle(ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint | ControlStyles.Opaque | ControlStyles.ResizeRedraw, true);
@@ -172,29 +165,48 @@ internal sealed class ModernButton : Button
     protected override void OnMouseEnter(EventArgs e) { Hover(true); base.OnMouseEnter(e); }
     protected override void OnMouseLeave(EventArgs e) { Hover(false); base.OnMouseLeave(e); }
     protected override void OnEnabledChanged(EventArgs e) { if (!Enabled) Hover(false); Invalidate(); base.OnEnabledChanged(e); }
+    private (Color Fill, Color Border, Color Ink) ButtonColors(float step)
+    {
+        bool prominent = Enabled && Primary;
+        if (Theme.Contrast)
+            return prominent || (Enabled && Selected) || step > 0
+                ? (SystemColors.Highlight, SystemColors.WindowText, SystemColors.HighlightText)
+                : (SystemColors.Window, SystemColors.WindowText, SystemColors.WindowText);
+
+        Color fill = Parent is Surface ? Theme.Raised : Theme.Surface;
+        if (!Enabled) return (fill, Selected ? Theme.Muted : Theme.Line, Theme.Muted);
+        Color accent = Danger ? Theme.Danger : Theme.Accent;
+        if (prominent)
+        {
+            Color active = Theme.Blend(accent, Theme.IsLight ? Color.Black : Color.White, step * .12f);
+            return (active, Color.Empty, Theme.OnAccent);
+        }
+        if (Danger || Selected)
+        {
+            fill = Theme.Blend(Theme.Surface, accent, (Danger ? .055f : .10f) + step * .09f);
+            return (fill, Danger ? Theme.Blend(Theme.Line, accent, .32f) : accent, accent);
+        }
+        return (Theme.Blend(fill, Theme.Hover, step), Theme.Line, Theme.Text);
+    }
+
     protected override void OnPaint(PaintEventArgs e)
     {
         using var layer = new GlassPaint(this, e.Graphics);
         var g = layer.Canvas;
         float unit = Font.Size / 14f;
         bool tile = Subtitle.Length > 0;
-        bool prominent = Enabled && (Primary || Danger);
-        bool flat = Quiet && !tile && !prominent;
-        Color fill = prominent ? Danger ? Theme.Danger : Theme.Accent :
-            tile ? Theme.Surface : Selected ? Theme.Raised : Parent is Surface ? Theme.Raised : Theme.Surface;
         float step = !Enabled ? 0 : Capture && MouseButtons == MouseButtons.Left ? 1 : progress * .72f;
-        if (flat) fill = Color.FromArgb((int)(step * 220), Theme.Hover);
-        else if (step != 0) fill = Theme.Blend(fill, prominent ? Danger ? Theme.Amber : Theme.PrimaryHover : Theme.Hover, step);
+        var (fill, border, ink) = ButtonColors(step);
+        float radius = (tile ? 14 : 10) * unit;
         g.SmoothingMode = SmoothingMode.AntiAlias;
-        using var shape = Theme.Round(new RectangleF(.5f, .5f, Width - 1, Height - 1), (tile ? 10 : 6) * unit);
+        using var shape = Theme.Round(new RectangleF(.5f, .5f, Width - 1, Height - 1), radius);
         using var paint = new SolidBrush(fill);
         g.FillPath(paint, shape);
-        if ((!prominent && !flat) || Theme.Contrast)
+        if (!border.IsEmpty)
         {
-            using var pen = new Pen(Selected ? Theme.Accent : Theme.Line); g.DrawPath(pen, shape);
+            using var pen = new Pen(border);
+            g.DrawPath(pen, shape);
         }
-        Color ink = !Enabled ? Theme.Muted : prominent ? Theme.OnAccent : TextColor ?? Theme.Text;
-        if (Theme.Contrast && (prominent || step > 0)) ink = SystemColors.HighlightText;
         float icon = Glyph == "" ? 0 : (tile ? 23 : 16) * unit;
         float gap = icon == 0 ? 0 : (tile ? 14 : 7) * unit;
         bool wide = tile && Width >= 160 * unit;
@@ -205,7 +217,7 @@ internal sealed class ModernButton : Button
             if (tile && !wide) left = (Width - icon) / 2;
             using var glyph = new Font(OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000) ? "Segoe Fluent Icons" : "Segoe MDL2 Assets", icon, GraphicsUnit.Pixel);
             GlassPaint.Text(g, Glyph, glyph,
-                tile && Enabled && !Danger ? Theme.Accent : ink,
+                tile && Enabled && !Primary && !Theme.Contrast ? Theme.Accent : ink,
                 new RectangleF(left - unit * 3, tile && !wide ? -Height * .17f : 0, icon + unit * 6, Height));
             textBox.X = wide ? left + icon + gap : icon + gap;
             textBox.Width = Width - textBox.X;
@@ -214,7 +226,7 @@ internal sealed class ModernButton : Button
             {
                 textBox.Height = Height * .72f;
                 using var note = Theme.Font(12 * unit);
-                GlassPaint.Text(g, Subtitle, note, Danger ? ink : Theme.Muted,
+                GlassPaint.Text(g, Subtitle, note, Primary || Theme.Contrast ? ink : Theme.Muted,
                     new RectangleF(textBox.X, Height * .42f, textBox.Width, Height * .48f), StringAlignment.Near);
             }
         }
@@ -222,7 +234,7 @@ internal sealed class ModernButton : Button
         if (Focused && ShowFocusCues)
         {
             using var pen = new Pen(ink, 2);
-            using var focus = Theme.Round(Rectangle.Inflate(ClientRectangle, -4, -4), 4 * unit);
+            using var focus = Theme.Round(Rectangle.Inflate(ClientRectangle, -4, -4), Math.Max(1, radius - 4));
             g.DrawPath(pen, focus);
         }
     }

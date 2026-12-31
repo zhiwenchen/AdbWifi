@@ -35,9 +35,9 @@ GlassPaint 把控件在预乘 BGRA 缓冲上绘制后交给窗口。根背景用
 | 描边 | #D9DEE6 | #46494F |
 
 - 中文界面采用 Microsoft YaHei UI，原生标题栏采用系统字体，日志用 Consolas，图标优先 Segoe Fluent Icons，旧系统回退 Segoe MDL2 Assets。
-- 主标题 25、设备名称 24、工具分区 17、正文 14、辅助文字 12 至 13。常用间距 8、12、16、24，外边距 28，输入框和按钮圆角 6，面板圆角 10，细边框 1 像素。
+- 主标题 25、设备名称 24、工具分区 17、正文 14、辅助文字 12 至 13。常用间距 8、12、16、24，外边距 28，输入框圆角 6，普通按钮和面板圆角 10，手机工具卡片圆角 14，细边框 1 像素。
 - 每显示器 DPI 感知采用 PerMonitorV2。默认客户区 836 × 506，最小目标 456 × 470。宽度低于 668 时隐藏装饰插图，窄工具块改为上下排列并省略辅助行。弹窗受工作区高度约束。
-- 按钮支持悬停、按下、键盘焦点、禁用和选中。悬停过渡 120 毫秒，可中断，完成后停止计时器。系统减少动画、高对比度及用户关闭动画时禁用。窗口过渡采用系统行为。
+- 次要按钮始终显示底色和边框，主操作使用强调色。删除设备用浅红底和红色文字，录屏期间的停止和取消操作使用实心危险色。按钮支持悬停、按下、键盘焦点、禁用和选中。悬停过渡 120 毫秒，可中断，完成后停止计时器。系统减少动画、高对比度及用户关闭动画时禁用。窗口过渡采用系统行为。
 - 通过设置修改 ThemeMode、Material、Tint、Accent 和 Animations。清透、均衡、柔和的背景 Alpha 分别为 115、浅色 177 或深色 166、213。它们只改变背景着色，Windows 控制模糊半径。高对比度使用系统色。旧 LightTheme 映射为明确的浅色或深色，保留该字段以兼容旧版本。恢复默认只改变外观。
 
 ## 验证
@@ -45,9 +45,9 @@ GlassPaint 把控件在预乘 BGRA 缓冲上绘制后交给窗口。根背景用
 从项目根目录执行下列命令。测试模式使用独立数据目录和独立实例标识。合成验证期间保持测试窗激活，以便保存两种背景上的对照图。
 
 ```powershell
-.\build.ps1 -SelfContained -OutputDirectory artifacts\AdbWifi-2.0.3
+.\build.ps1 -SelfContained -OutputDirectory artifacts\AdbWifi-2.0.4
 $dir = New-Item -Force -ItemType Directory artifacts\ui-check
-$exe = '.\artifacts\AdbWifi-2.0.3\AdbWifi.exe'
+$exe = '.\artifacts\AdbWifi-2.0.4\AdbWifi.exe'
 Start-Process -FilePath $exe -ArgumentList '--smoke-glass', "$dir\probe.txt" -Wait
 Start-Process -FilePath $exe
 ```

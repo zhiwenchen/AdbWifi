@@ -5,7 +5,7 @@ namespace AdbWifi.App;
 
 internal sealed partial class MainForm
 {
-    private readonly ModernButton mirrorButton = new() { Text = "手机镜像", Quiet = true };
+    private readonly ModernButton mirrorButton = new() { Text = "手机镜像" };
     private Process? mirrorProcess;
     private TaskCompletionSource<bool> mirrorReady = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private string mirrorDeviceName = "";

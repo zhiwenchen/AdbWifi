@@ -6,6 +6,10 @@ Windows 桌面工具，使用现有 Android SDK 的 `adb.exe`，连接后 Androi
 
 在 Windows x64 上安装 .NET 10 SDK，用 PowerShell 进入项目根目录，执行 `./build.ps1 -SelfContained`。首次构建会从 GitHub 下载两个固定版本的 scrcpy，校验 SHA-256 后再解压。运行 `artifacts\AdbWifi\AdbWifi.exe` 即可。开发和离线准备步骤见 [开发说明](DEVELOPING.md)。
 
+## 2.0.4 按钮样式
+
+首页和弹窗中的次要按钮始终显示底色与边框。普通按钮和手机工具卡片的圆角略微增大。主操作使用强调色，删除设备保留红色提示。
+
 ## 2.0.3 录屏按钮和应用图标
 
 录屏按钮待机时显示摄像机，连接手机时可以取消准备，录制时点方块停止并保存。保存期间按钮会暂时禁用。

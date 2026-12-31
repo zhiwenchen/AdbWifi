@@ -4,7 +4,7 @@ namespace AdbWifi.App;
 
 internal sealed partial class MainForm
 {
-    private readonly ModernButton installButton = new() { Text = "安装 APK", Quiet = true };
+    private readonly ModernButton installButton = new() { Text = "安装 APK" };
     private bool installing;
     private string installNotice = "";
     private DateTimeOffset installNoticeUntil;

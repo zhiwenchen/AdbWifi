@@ -79,12 +79,12 @@ internal sealed partial class MainForm : ModernWindow
         primary = new ModernButton { Text = "连接无线", Primary = true };
         primary.Click += async (_, _) => { if (manager is null) OpenSettings(); else await Work(PrimaryAction); };
         actionButtons.Add(primary);
-        disconnect = ActionButton("断开", Disconnect, quiet: true); disconnect.Visible = false;
-        cancel = new ModernButton { Text = "取消", Quiet = true, Visible = false };
+        disconnect = ActionButton("断开", Disconnect); disconnect.Visible = false;
+        cancel = new ModernButton { Text = "取消", Visible = false };
         cancel.Click += (_, _) => operation?.Cancel();
-        switchDevice = new ModernButton { Text = "切换设备", Quiet = true, TextColor = Theme.Muted };
+        switchDevice = new ModernButton { Text = "切换设备" };
         switchDevice.Click += (_, _) => ShowDevices();
-        forgetDevice = new ModernButton { Text = "删除设备", TextColor = Theme.Danger, Visible = false };
+        forgetDevice = new ModernButton { Text = "删除设备", Danger = true, Visible = false };
         forgetDevice.Click += async (_, _) =>
         {
             SetAutoReconnect(false);
@@ -94,15 +94,15 @@ internal sealed partial class MainForm : ModernWindow
         tips.SetToolTip(forgetDevice, "删除此工具保存的连接记录并停止重连，随后可用新地址连接。");
         refresh = ActionButton("刷新设备", RefreshByUser);
         tips.SetToolTip(refresh, "重新读取 USB 和已保存的无线设备");
-        pairButton = new ModernButton { Text = "扫码连接", TextColor = Theme.Text };
+        pairButton = new ModernButton { Text = "扫码连接" };
         pairButton.Click += (_, _) => OpenPairing();
-        settingsButton = new ModernButton { Text = "设置", Quiet = true, TextColor = Theme.Muted };
+        settingsButton = new ModernButton { Text = "设置" };
         settingsButton.Click += (_, _) => OpenSettings();
-        detailsButton = new ModernButton { Text = "连接详情", Quiet = true };
+        detailsButton = new ModernButton { Text = "连接详情" };
         detailsButton.Click += (_, _) => OpenDetails();
         settingsButton.Glyph = "\uE713"; refresh.Glyph = "\uE72C"; pairButton.Glyph = "\uED14";
         detailsButton.Glyph = "\uE9D9"; switchDevice.Glyph = "\uE8AB";
-        forgetDevice.Glyph = "\uE74D"; forgetDevice.Quiet = true;
+        forgetDevice.Glyph = "\uE74D"; disconnect.Glyph = "\uE8CD"; cancel.Glyph = "\uE711";
         installButton.Glyph = "\uE896"; installButton.Subtitle = "拖入或选择文件";
         mirrorButton.Glyph = "\uE7F4"; mirrorButton.Subtitle = "在电脑上操作";
         screenshotButton.Glyph = "\uE722"; screenshotButton.Subtitle = "保存为 PNG";
@@ -210,7 +210,7 @@ internal sealed partial class MainForm : ModernWindow
         Place(phone, 12, 8, compact ? 1 : start - 24, ch - 16);
         Place(badge, start, 19, 126, 28);
         badge.Padding = new Padding(U(12), U(1), U(12), U(1));
-        Place(switchDevice, width - 137, 16, 120, 34);
+        Place(switchDevice, width - 137, 15, 120, 36);
         int dy = (ch - 222) / 2;
         Place(deviceName, start - 2, 53 + dy, width - start - 16, 36);
         Place(endpoint, start, 92 + dy, width - start - 18, 26);
@@ -236,9 +236,9 @@ internal sealed partial class MainForm : ModernWindow
     internal bool ActivatePreview;
     protected override bool ShowWithoutActivation => offline && !ActivatePreview || base.ShowWithoutActivation;
 
-    private ModernButton ActionButton(string text, Func<CancellationToken, Task> action, bool primary = false, bool quiet = false)
+    private ModernButton ActionButton(string text, Func<CancellationToken, Task> action)
     {
-        var b = new ModernButton { Text = text, Primary = primary, Quiet = quiet, Enabled = !busy };
+        var b = new ModernButton { Text = text, Enabled = !busy };
         b.Click += async (_, _) => await Work(action); actionButtons.Add(b); return b;
     }
     private ConnectionManager Manager => manager ?? throw new IOException("请先在设置中选择 adb.exe。");
@@ -446,7 +446,6 @@ internal sealed partial class MainForm : ModernWindow
         if (detailsButton.Primary != (ready && !busy))
         {
             detailsButton.Primary = ready && !busy;
-            detailsButton.Quiet = !detailsButton.Primary;
             detailsButton.Invalidate();
             PerformLayout();
         }

@@ -1,6 +1,6 @@
 # 继续开发
 
-此项目包含 ADB Wi-Fi 2.0.3 的完整应用、连接核心、测试、图标资源和构建脚本。解压源码包后可继续编辑和编译，不需要原电脑上的构建目录。
+此项目包含 ADB Wi-Fi 2.0.4 的完整应用、连接核心、测试、图标资源和构建脚本。解压源码包后可继续编辑和编译，不需要原电脑上的构建目录。
 
 ## 开发环境
 
@@ -32,7 +32,7 @@ dotnet run --project .\AdbWifi.Tests\AdbWifi.Tests.csproj -c Release
 .\build.ps1 -SelfContained
 
 # 已有旧版正在运行时，可输出到新目录
-.\build.ps1 -SelfContained -OutputDirectory artifacts\AdbWifi-2.0.3
+.\build.ps1 -SelfContained -OutputDirectory artifacts\AdbWifi-2.0.4
 ```
 
 构建输出在 `artifacts\AdbWifi\`，发布压缩包为 `artifacts\AdbWifi-win-x64.zip`。如果 PowerShell 策略阻止运行脚本，可在当前命令中执行：

@@ -6,8 +6,8 @@ namespace AdbWifi.App;
 
 internal sealed partial class MainForm
 {
-    private readonly ModernButton screenshotButton = new() { Text = "截屏", Quiet = true };
-    private readonly ModernButton recordingButton = new() { Text = "录屏", Quiet = true };
+    private readonly ModernButton screenshotButton = new() { Text = "截屏" };
+    private readonly ModernButton recordingButton = new() { Text = "录屏" };
     private readonly ToolStripMenuItem trayStopRecording = new() { Available = false };
     private bool connectingRecorder;
     private ScreenRecording? recording;
@@ -221,7 +221,7 @@ internal sealed partial class MainForm
         screenshotButton.Enabled = ready;
         bool active = connectingRecorder || recording is not null;
         recordingButton.Enabled = !recordingStopping && (active || ready);
-        recordingButton.Danger = active && !recordingStopping;
+        recordingButton.Primary = recordingButton.Danger = active && !recordingStopping;
         var (glyph, title, subtitle, hint) = recordingStopping
             ? ("\uE74E", "正在保存…", "请稍候", "正在保存录屏文件")
             : recording is not null
