@@ -15,8 +15,10 @@ internal static class AppArtwork
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.PixelOffsetMode = PixelOffsetMode.Half;
             g.ScaleTransform(side / 256f, side / 256f);
-            DrawTile(g, size);
-            DrawSignal(g, size);
+            g.TranslateTransform(128, 128);
+            g.ScaleTransform(size <= 24 ? 1.95f : 1.7f, 1.36f);
+            g.TranslateTransform(-101, -114);
+            DrawPhone(g, Color.FromArgb(0, 135, 235), size);
         }
         var result = new Bitmap(size, size, PixelFormat.Format32bppArgb);
         using var output = Graphics.FromImage(result);
@@ -26,71 +28,49 @@ internal static class AppArtwork
         return result;
     }
 
-    private static void DrawTile(Graphics g, int size)
+    // Same 200 × 230 illustration as the device card, without its connection badge.
+    internal static void DrawPhone(Graphics g, Color accent, int iconSize = 0)
     {
-        float inset = size <= 24 ? 3 : 8;
-        using var tile = Theme.Round(new RectangleF(inset, inset, 256 - 2 * inset, 256 - 2 * inset), 56);
-        using var blue = new LinearGradientBrush(new Point(65, 0), new Point(189, 256), Color.Cyan, Color.Blue)
+        bool small = iconSize is > 0 and <= 24;
+        using var body = Theme.Round(new RectangleF(56, 25, 90, 178), 17);
+        using (var shell = new SolidBrush(Color.FromArgb(28, 36, 49))) g.FillPath(shell, body);
+        using (var rim = new Pen(Color.FromArgb(119, 137, 158), 1.4f)) g.DrawPath(rim, body);
+        using var screen = Theme.Round(new RectangleF(61, 30, 80, 168), 13);
+        using (var fill = new LinearGradientBrush(new Point(66, 30), new Point(138, 198),
+            Theme.Blend(accent, Color.White, iconSize == 0 ? .38f : .24f),
+            Theme.Blend(accent, Color.FromArgb(16, 25, 66), iconSize == 0 ? .86f : .68f))) g.FillPath(fill, screen);
+        var clipped = g.Save();
+        g.SetClip(screen, CombineMode.Intersect);
+        using (var wave = new SolidBrush(Color.FromArgb(60, 8, 28, 75)))
         {
-            WrapMode = WrapMode.TileFlipXY,
-            InterpolationColors = new ColorBlend
-            {
-                Colors = [Color.FromArgb(38, 203, 255), Color.FromArgb(4, 122, 243),
-                    Color.FromArgb(36, 69, 218), Color.FromArgb(52, 28, 170)],
-                Positions = [0, .38f, .72f, 1]
-            }
-        };
-        g.FillPath(blue, tile);
-        if (size <= 24) return;
-
-        // Two overlapping ribbons follow the edge of the tile, clear of the prompt.
-        var state = g.Save();
-        g.SetClip(tile);
-        using var wave = new GraphicsPath();
-        wave.AddBezier(0, 139, 76, 254, 186, 176, 256, 225);
-        wave.AddLines([new Point(256, 256), new Point(0, 256)]);
-        wave.CloseFigure();
-        using var cyan = new LinearGradientBrush(new Point(8, 193), new Point(234, 242),
-            Color.FromArgb(245, 37, 225, 255), Color.FromArgb(10, 42, 163, 255));
-        cyan.WrapMode = WrapMode.TileFlipXY;
-        g.FillPath(cyan, wave);
-        wave.Reset();
-        wave.AddBezier(0, 216, 94, 222, 179, 272, 256, 121);
-        wave.AddLines([new Point(256, 256), new Point(0, 256)]);
-        wave.CloseFigure();
-        using var violet = new LinearGradientBrush(new Point(34, 239), new Point(247, 179),
-            Color.FromArgb(65, 78, 61, 255), Color.FromArgb(205, 144, 124, 255));
-        violet.WrapMode = WrapMode.TileFlipXY;
-        g.FillPath(violet, wave);
-        g.Restore(state);
-        if (size >= 48)
-        {
-            using var rim = new Pen(Color.FromArgb(76, Color.White), 1.8f) { Alignment = PenAlignment.Inset };
-            g.DrawPath(rim, tile);
+            g.FillEllipse(wave, 9, 122, 132, 124);
+            g.FillEllipse(wave, 88, 136, 109, 100);
         }
-    }
-
-    private static void DrawSignal(Graphics g, int size)
-    {
-        bool small = size <= 24;
-        using var stroke = new Pen(Color.White, small ? 24 : 19)
+        g.Restore(clipped);
+        if (!small)
         {
-            StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round
-        };
-        if (small)
+            using var lens = new SolidBrush(Color.FromArgb(21, 33, 49));
+            float height = iconSize == 0 ? 6 : 7.5f;
+            g.FillEllipse(lens, 98, 37 - height / 2, 6, height);
+        }
+        if (iconSize == 0)
         {
-            g.DrawBezier(stroke, 44, 78, 93, 32, 163, 32, 212, 78);
-            g.DrawBezier(stroke, 76, 113, 106, 85, 150, 85, 180, 113);
+            using var wifi = new Pen(Color.White, 3.5f) { StartCap = LineCap.Round, EndCap = LineCap.Round };
+            g.DrawArc(wifi, 77, 85, 48, 45, 222, 96);
+            g.DrawArc(wifi, 85, 97, 32, 29, 222, 96);
+            g.FillEllipse(Brushes.White, 98, 118, 6, 6);
         }
         else
         {
-            g.DrawBezier(stroke, 53, 83, 95, 43, 161, 43, 203, 83);
-            g.DrawBezier(stroke, 81, 111, 108, 86, 148, 86, 175, 111);
+            // Keep both arcs and the dot distinct down to a 16 px tray icon.
+            using var wifi = new Pen(Color.White, small ? 10 : 7) { StartCap = LineCap.Round, EndCap = LineCap.Round };
+            g.DrawBezier(wifi, 72, 94, 88, 73, 114, 73, 130, 94);
+            g.DrawBezier(wifi, 85, 112, 94, 100, 108, 100, 117, 112);
+            float radiusY = small ? 8 : 6.25f;
+            g.FillEllipse(Brushes.White, 96, 132 - radiusY, 10, 2 * radiusY);
         }
-        int x = small ? 79 : 86, y = small ? 200 : 184;
-        g.DrawLines(stroke, [new Point(x, 144), new Point(108, (144 + y) / 2), new Point(x, y)]);
-        stroke.Color = Color.FromArgb(119, 248, 255);
-        g.DrawLine(stroke, 138, y, 256 - x, y);
+        float barHeight = iconSize == 0 ? 2 : small ? 6 : 3;
+        g.FillRoundedRectangle(Brushes.White, new RectangleF(86, 191 - barHeight / 2, 30, barHeight), barHeight / 2);
     }
 
     private static byte[] IconBytes()

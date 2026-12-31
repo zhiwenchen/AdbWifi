@@ -4,7 +4,7 @@
 
 保持 .NET 10 Windows Forms 与现有连接核心。主窗口采用系统可缩放边框、图标和标题栏，Windows 处理贴靠、Alt+Space、拖动、双击、缩放及最大化。最小化或关闭仍隐藏到托盘。再次启动会唤醒原窗口。设置、配对和详情使用系统对话框边框，可按 Esc 关闭。
 
-主页从上到下依次是设备操作、当前连接、手机工具、运行状态。连接按钮随设备状态变化，设备删除使用危险色。安装、镜像、截屏、录屏的位置固定，录制中的按钮保持红色，托盘提供相同的停止操作。详情可重连、删除、导出诊断和打开日志目录。“刷新设备”位于主窗口工具栏，设备菜单只列出设备。列表按 DPI 缩放，每行显示机型、通道、状态及地址或序列号，用强调色和勾标识当前项。主按钮在无线连接成功后显示“连接详情”，复制 PowerShell 命令的入口放在详情右上角。
+主页从上到下依次是设备操作、当前连接、手机工具、运行状态。连接按钮随设备状态变化，设备删除使用危险色。安装、镜像、截屏、录屏的位置固定，录屏待机时使用线框摄像机，准备时显示取消，录制中显示红色停止按钮，保存时显示禁用的保存图标。托盘提供相同的停止操作。详情可重连、删除、导出诊断和打开日志目录。“刷新设备”位于主窗口工具栏，设备菜单只列出设备。列表按 DPI 缩放，每行显示机型、通道、状态及地址或序列号，用强调色和勾标识当前项。主按钮在无线连接成功后显示“连接详情”，复制 PowerShell 命令的入口放在详情右上角。
 
 ## 系统合成
 
@@ -45,9 +45,9 @@ GlassPaint 把控件在预乘 BGRA 缓冲上绘制后交给窗口。根背景用
 从项目根目录执行下列命令。测试模式使用独立数据目录和独立实例标识。合成验证期间保持测试窗激活，以便保存两种背景上的对照图。
 
 ```powershell
-.\build.ps1 -SelfContained -OutputDirectory artifacts\AdbWifi-2.0.2
+.\build.ps1 -SelfContained -OutputDirectory artifacts\AdbWifi-2.0.3
 $dir = New-Item -Force -ItemType Directory artifacts\ui-check
-$exe = '.\artifacts\AdbWifi-2.0.2\AdbWifi.exe'
+$exe = '.\artifacts\AdbWifi-2.0.3\AdbWifi.exe'
 Start-Process -FilePath $exe -ArgumentList '--smoke-glass', "$dir\probe.txt" -Wait
 Start-Process -FilePath $exe
 ```

@@ -109,14 +109,16 @@ internal sealed partial class MainForm
             operation = preparation;
             busy = connectingRecorder = true;
             UpdateDeviceCard();
-            if (!recordingButton.Enabled || recordingButton.Text != "取消准备" || !trayStopRecording.Available)
+            if (!recordingButton.Enabled || recordingButton.Text != "取消准备" ||
+                recordingButton.Glyph != "\uE711" || !trayStopRecording.Available)
                 throw new InvalidOperationException("Recorder preparation cannot be cancelled");
             recordingButton.PerformClick();
             if (!preparation.IsCancellationRequested) throw new InvalidOperationException("Recording preparation was not cancelled");
             busy = connectingRecorder = false;
             operation = null;
             UpdateDeviceCard();
-            if (trayStopRecording.Available || recordingButton.Text != "录屏" || recordingButton.Danger)
+            if (trayStopRecording.Available || recordingButton.Text != "录屏" || recordingButton.Danger ||
+                recordingButton.Glyph != "\uE714" || recordingButton.Subtitle != "保存为 MP4")
                 throw new InvalidOperationException("Stopping controls persisted after cancellation");
             lines.Add("PASS recording preparation can be cancelled and resets both stop controls");
         }

@@ -106,7 +106,6 @@ internal sealed partial class MainForm : ModernWindow
         installButton.Glyph = "\uE896"; installButton.Subtitle = "拖入或选择文件";
         mirrorButton.Glyph = "\uE7F4"; mirrorButton.Subtitle = "在电脑上操作";
         screenshotButton.Glyph = "\uE722"; screenshotButton.Subtitle = "保存为 PNG";
-        recordingButton.Glyph = "\uE7C8"; recordingButton.Subtitle = "保存为 MP4";
         primary.TabIndex = 0; card.TabIndex = 0;
         Controls.AddRange([heading, toolHeading, refresh, settingsButton, card, pairButton, footer, shortNotice]);
         card.Controls.AddRange([phone, deviceName, endpoint, badge, hint, primary, detailsButton, disconnect, cancel, switchDevice, forgetDevice]);

@@ -37,6 +37,7 @@ internal sealed partial class MainForm
                 await StartRecordingAsync(new Device(transport, "device", "Capture test", false), serial, video);
                 var session = recording ?? throw new IOException("Recording did not enter the UI session");
                 if (!recordingButton.Enabled || !recordingButton.Danger || recordingButton.Text != "停止录屏" ||
+                    recordingButton.Glyph != "\uE71A" ||
                     !trayStopRecording.Available || !trayStopRecording.Enabled || trayStopRecording.Text != "停止录屏")
                     throw new IOException("Stop must be visible and enabled as soon as the recorder starts");
                 if (attempt == 0)
@@ -63,14 +64,15 @@ internal sealed partial class MainForm
                     }
                     else recordingButton.PerformClick();
                 }
-                if (recording is not null && (!recordingStopping || recordingButton.Enabled || trayStopRecording.Enabled))
+                if (recording is not null && (!recordingStopping || recordingButton.Enabled || trayStopRecording.Enabled ||
+                    recordingButton.Glyph != "\uE74E" || recordingButton.Danger))
                     throw new IOException($"Stop did not enter the saving state: attempt={attempt}, stopping={recordingStopping}, button={recordingButton.Enabled}, tray={trayStopRecording.Enabled}, status={footer.Text}");
                 await session.Completion.WaitAsync(deadline.Token);
                 await recordingObservation.WaitAsync(deadline.Token);
                 if (attempt == 1) RestoreWindow();
                 if (!ScreenRecording.IsFinishedMp4(video)) throw new IOException("Stopping did not finalize the MP4");
                 if (recording is not null || recordingStopping || !recordingButton.Enabled || recordingButton.Danger ||
-                    recordingButton.Text != "录屏" || trayStopRecording.Available)
+                    recordingButton.Text != "录屏" || recordingButton.Glyph != "\uE714" || trayStopRecording.Available)
                     throw new IOException($"UI did not reset after saving: stopping={recordingStopping}, busy={busy}, state={lastStatus.State}, choosing={choosingDevice}, target={CurrentDeviceTarget()?.Device.Serial}, parent={Enabled}, button={recordingButton.Enabled}");
                 results.Add("PASS recording " + attempt + " finalized and released the UI; early-stop=" + (attempt == 0) + ", tray-stop=" + (attempt == 1));
             }

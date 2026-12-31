@@ -204,7 +204,7 @@ internal sealed class ModernButton : Button
             float left = wide ? 18 * unit : (Width - icon - gap - g.MeasureString(Text, Font).Width) / 2;
             if (tile && !wide) left = (Width - icon) / 2;
             using var glyph = new Font(OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000) ? "Segoe Fluent Icons" : "Segoe MDL2 Assets", icon, GraphicsUnit.Pixel);
-            GlassPaint.Text(g, Danger && tile ? "\uE71A" : Glyph, glyph,
+            GlassPaint.Text(g, Glyph, glyph,
                 tile && Enabled && !Danger ? Theme.Accent : ink,
                 new RectangleF(left - unit * 3, tile && !wide ? -Height * .17f : 0, icon + unit * 6, Height));
             textBox.X = wide ? left + icon + gap : icon + gap;
@@ -214,7 +214,7 @@ internal sealed class ModernButton : Button
             {
                 textBox.Height = Height * .72f;
                 using var note = Theme.Font(12 * unit);
-                GlassPaint.Text(g, Danger ? "点击结束" : Subtitle, note, Danger ? ink : Theme.Muted,
+                GlassPaint.Text(g, Subtitle, note, Danger ? ink : Theme.Muted,
                     new RectangleF(textBox.X, Height * .42f, textBox.Width, Height * .48f), StringAlignment.Near);
             }
         }
@@ -300,25 +300,7 @@ internal sealed class PhoneVisual : Control
             g.DrawEllipse(ring, 2, 16, 196, 196);
             g.DrawEllipse(ring, 28, 42, 144, 144);
         }
-        using var body = Theme.Round(new RectangleF(56, 25, 90, 178), 17);
-        using (var shell = new SolidBrush(Color.FromArgb(28, 36, 49))) g.FillPath(shell, body);
-        using (var rim = new Pen(Color.FromArgb(119, 137, 158), 1.4f)) g.DrawPath(rim, body);
-        using var screen = Theme.Round(new RectangleF(61, 30, 80, 168), 13);
-        using (var fill = new LinearGradientBrush(new Point(66, 30), new Point(138, 198),
-            Theme.Blend(accent, Color.White, .38f), Theme.Blend(accent, Color.FromArgb(16, 25, 66), .86f))) g.FillPath(fill, screen);
-        var clipped = g.Save();
-        g.SetClip(screen, CombineMode.Intersect);
-        using (var wave = new SolidBrush(Color.FromArgb(60, 8, 28, 75)))
-        {
-            g.FillEllipse(wave, 9, 122, 132, 124);
-            g.FillEllipse(wave, 88, 136, 109, 100);
-        }
-        g.Restore(clipped);
-        using (var lens = new SolidBrush(Color.FromArgb(21, 33, 49))) g.FillEllipse(lens, 98, 34, 6, 6);
-        using var wifi = new Pen(Color.White, 3.5f) { StartCap = LineCap.Round, EndCap = LineCap.Round };
-        g.DrawArc(wifi, 77, 85, 48, 45, 222, 96); g.DrawArc(wifi, 85, 97, 32, 29, 222, 96);
-        g.FillEllipse(Brushes.White, 98, 118, 6, 6);
-        g.FillRoundedRectangle(Brushes.White, new RectangleF(86, 190, 30, 2), 1);
+        AppArtwork.DrawPhone(g, accent);
         if (Connected)
         {
             using var border = new SolidBrush(Theme.Surface);

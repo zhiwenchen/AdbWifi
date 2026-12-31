@@ -220,11 +220,19 @@ internal sealed partial class MainForm
         bool ready = !busy && CurrentDeviceTarget() is not null;
         screenshotButton.Enabled = ready;
         bool active = connectingRecorder || recording is not null;
-        recordingButton.Enabled = active ? !recordingStopping : ready;
-        recordingButton.Danger = active;
-        recordingButton.Text = recordingStopping ? "正在保存…" : recording is not null ? "停止录屏" : connectingRecorder ? "取消准备" : "录屏";
-        tips.SetToolTip(recordingButton, recording is not null ? "停止录屏并保存 MP4" :
-            connectingRecorder ? "取消连接，不生成视频" : "录制当前设备画面，停止后保存为 MP4");
+        recordingButton.Enabled = !recordingStopping && (active || ready);
+        recordingButton.Danger = active && !recordingStopping;
+        var (glyph, title, subtitle, hint) = recordingStopping
+            ? ("\uE74E", "正在保存…", "请稍候", "正在保存录屏文件")
+            : recording is not null
+                ? ("\uE71A", "停止录屏", "结束并保存", "停止录屏并保存 MP4")
+                : connectingRecorder
+                    ? ("\uE711", "取消准备", "正在连接手机", "取消连接，不生成视频")
+                    : ("\uE714", "录屏", "保存为 MP4", "录制当前设备画面，停止后保存为 MP4");
+        recordingButton.Glyph = glyph;
+        recordingButton.Subtitle = subtitle;
+        recordingButton.Text = title;
+        tips.SetToolTip(recordingButton, hint);
         trayStopRecording.Available = active;
         trayStopRecording.Enabled = !recordingStopping;
         trayStopRecording.Text = recordingButton.Text;
