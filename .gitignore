@@ -1,0 +1,14 @@
+**/bin/
+**/obj/
+artifacts/
+*.user
+.vs/
+AdbWifi.App/Tools/
+*.log
+*.mp4
+*.apk
+settings.json
+adbkey*
+diagnostic-*.txt
+# Local acceptance report links to machine-specific artifacts.
+docs/UI_VERIFICATION.md

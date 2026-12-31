@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="AdbWifi.App/AdbWifi.App.csproj" />
+  <Project Path="AdbWifi.Core/AdbWifi.Core.csproj" />
+  <Project Path="AdbWifi.Tests/AdbWifi.Tests.csproj" />
+</Solution>
